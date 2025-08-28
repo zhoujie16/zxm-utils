@@ -137,26 +137,7 @@ describe('SPM 工具测试', () => {
     });
   });
 
-  describe('SPM.spm', () => {
-    it('应该能够使用通用打点方法', () => {
-      SPM.spm('test.spm.generic.method.call', { data: 'test' }, 'spm');
-      expect(true).toBe(true);
-    });
-  });
 
-  describe('SPM.spmErr', () => {
-    it('应该能够使用错误打点方法', () => {
-      SPM.spmErr('test.error.method.call.fail', { error: 'test error' });
-      expect(true).toBe(true);
-    });
-  });
-
-  describe('SPM.spmLog', () => {
-    it('应该能够使用日志打点方法', () => {
-      SPM.spmLog('test.log.method.call.success', { log: 'test log' });
-      expect(true).toBe(true);
-    });
-  });
 
   describe('User Agent 检测', () => {
     it('应该能够获取浏览器 User Agent', () => {

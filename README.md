@@ -47,10 +47,7 @@ SPM.error('home.error.js.runtime.exception', {
   colno: 15
 });
 
-// 通用打点方法
-SPM.spm('custom.event.action.click.button', { data: 'any' }, 'spm');
-SPM.spmLog('system.log.user.login.success', { userId: '123' });
-SPM.spmErr('system.error.api.request.failed', { error: 'Network Error' });
+
 ```
 
 ### Base64 工具
@@ -83,11 +80,6 @@ const chineseDecoded = Base64.decode(chineseEncoded);
 #### 埋点方法
 - `SPM.track(spm: string, properties?: TrackEvent, type?: SpmType)` - 事件追踪
 - `SPM.error(spm: string, errorInfo: ErrorInfo)` - 错误监控
-
-#### 通用打点方法
-- `SPM.spm(spm: string, logData?: any, type?: SpmType)` - 通用打点
-- `SPM.spmLog(spm: string, logData?: any)` - 日志类型打点
-- `SPM.spmErr(spm: string, logData?: any)` - 错误类型打点
 
 ### Base64 类
 

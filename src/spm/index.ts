@@ -2,27 +2,25 @@
  * SPM 工具函数
  */
 
-import { v4 as uuidv4 } from 'uuid';
-import { Base64 } from './base64';
-import type { 
-  SPMConfig, 
-  TrackEvent, 
+import { v4 as uuidv4 } from "uuid";
+import { Base64 } from "./base64";
+import type {
+  SPMConfig,
+  TrackEvent,
   ErrorInfo,
   SpmData,
   SpmType,
   Platform,
-  Environment
-} from './types';
-
-
+  Environment,
+} from "./types";
 
 /**
  * SPM 工具类
  */
 export class SPM {
   private static instance: SPM;
-  private env: Environment = 'dev';
-  private baseUrl: string = 'https://p.abczzz.cn/spm/spm';
+  private env: Environment = "dev";
+  private baseUrl: string = "https://p.abczzz.cn/spm/spm";
   private debug: boolean = false;
   private customUUID?: string;
 
@@ -44,7 +42,7 @@ export class SPM {
    */
   static init(config: SPMConfig = {}): void {
     const instance = SPM.getInstance();
-    
+
     if (config.env) {
       instance.env = config.env;
     }
@@ -81,12 +79,14 @@ export class SPM {
    * @param properties 事件属性
    * @param type 打点类型
    */
-  static track(spm: string, properties?: TrackEvent, type: SpmType = 'spm'): void {
+  static track(
+    spm: string,
+    properties?: TrackEvent,
+    type: SpmType = "log"
+  ): void {
     const instance = SPM.getInstance();
     instance.spm(spm, properties || {}, type);
   }
-
-
 
   /**
    * 错误监控
@@ -95,7 +95,7 @@ export class SPM {
    */
   static error(spm: string, errorInfo: ErrorInfo): void {
     const instance = SPM.getInstance();
-    instance.spm(spm, errorInfo, 'err');
+    instance.spm(spm, errorInfo, "err");
   }
 
   /**
@@ -113,26 +113,26 @@ export class SPM {
       return this.customUUID;
     }
 
-    let uuid = '';
-    const storageKey = 'zxm_spm_uuid';
+    let uuid = "";
+    const storageKey = "zxm_spm_uuid";
 
     try {
       if (this.isBrowser()) {
-        uuid = localStorage.getItem(storageKey) || '';
+        uuid = localStorage.getItem(storageKey) || "";
       }
     } catch (error) {
-      console.warn('SPM: 读取存储失败', error);
+      console.warn("SPM: 读取存储失败", error);
     }
 
     if (!uuid) {
       uuid = this.generateUUID();
-      
+
       try {
         if (this.isBrowser()) {
           localStorage.setItem(storageKey, uuid);
         }
       } catch (error) {
-        console.warn('SPM: 保存存储失败', error);
+        console.warn("SPM: 保存存储失败", error);
       }
     }
 
@@ -150,16 +150,16 @@ export class SPM {
       page: this.getHref(),
       log_time: new Date().getTime(),
       log_data: JSON.stringify(logData || {}),
-      ua: this.getUserAgent()
+      ua: this.getUserAgent(),
     };
 
     const params = Base64.encode(encodeURIComponent(JSON.stringify(spmData)))
-      .split('')
+      .split("")
       .reverse()
-      .join('');
+      .join("");
 
-    if (this.debug || this.env === 'dev') {
-      console.log('SPM 打点数据:', JSON.stringify(spmData, null, 2));
+    if (this.debug || this.env === "dev") {
+      console.log("SPM 打点数据:", JSON.stringify(spmData, null, 2));
     }
 
     return params;
@@ -169,20 +169,11 @@ export class SPM {
    * 判断是否为浏览器环境
    */
   private isBrowser(): boolean {
-    return typeof window !== 'undefined' && 
-           typeof XMLHttpRequest !== 'undefined' &&
-           Object.prototype.toString.call(XMLHttpRequest) === '[object Function]';
-  }
-
-
-
-  /**
-   * 判断是否为 Node.js 环境
-   */
-  private isNode(): boolean {
-    return typeof globalThis !== 'undefined' && 
-           (globalThis as any).process !== undefined && 
-           Object.prototype.toString.call((globalThis as any).process) === '[object process]';
+    return (
+      typeof window !== "undefined" &&
+      typeof XMLHttpRequest !== "undefined" &&
+      Object.prototype.toString.call(XMLHttpRequest) === "[object Function]"
+    );
   }
 
   /**
@@ -194,10 +185,10 @@ export class SPM {
         return navigator.userAgent;
       }
     } catch (error) {
-      console.warn('SPM: 获取 User Agent 失败', error);
+      console.warn("SPM: 获取 User Agent 失败", error);
     }
-    
-    return '';
+
+    return "";
   }
 
   /**
@@ -209,35 +200,33 @@ export class SPM {
         return window.location.href;
       }
     } catch (error) {
-      console.warn('SPM: 获取页面地址失败', error);
+      console.warn("SPM: 获取页面地址失败", error);
     }
-    
-    return '';
+
+    return "";
   }
-
-
 
   /**
    * 浏览器发送请求
    */
   private sendSpmBrowser(params: string): void {
     const data = JSON.stringify({ p: params });
-    
+
     // 优先使用 sendBeacon (最适合分析数据发送)
     if (this.trySendBeacon(data)) {
       return;
     }
-    
+
     // 其次尝试 fetch API
     if (this.tryFetch(data)) {
       return;
     }
-    
+
     // 再次尝试 XMLHttpRequest
     if (this.tryXMLHttpRequest(data)) {
       return;
     }
-    
+
     // 最后使用图片像素方案（仅用于小数据量）
     this.tryImagePixel(params);
   }
@@ -251,14 +240,14 @@ export class SPM {
         const success = navigator.sendBeacon(this.baseUrl, data);
         if (success) {
           if (this.debug) {
-            console.log('SPM: 使用 sendBeacon 发送成功');
+            console.log("SPM: 使用 sendBeacon 发送成功");
           }
           return true;
         }
       }
     } catch (error) {
       if (this.debug) {
-        console.warn('SPM: sendBeacon 发送失败', error);
+        console.warn("SPM: sendBeacon 发送失败", error);
       }
     }
     return false;
@@ -269,28 +258,28 @@ export class SPM {
    */
   private tryFetch(data: string): boolean {
     try {
-      if (typeof fetch !== 'undefined') {
+      if (typeof fetch !== "undefined") {
         fetch(this.baseUrl, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: data,
           keepalive: true, // 确保页面卸载时请求能完成
-        }).catch(error => {
+        }).catch((error) => {
           if (this.debug) {
-            console.warn('SPM: fetch 发送失败', error);
+            console.warn("SPM: fetch 发送失败", error);
           }
         });
-        
+
         if (this.debug) {
-          console.log('SPM: 使用 fetch 发送');
+          console.log("SPM: 使用 fetch 发送");
         }
         return true;
       }
     } catch (error) {
       if (this.debug) {
-        console.warn('SPM: fetch API 不可用', error);
+        console.warn("SPM: fetch API 不可用", error);
       }
     }
     return false;
@@ -301,33 +290,33 @@ export class SPM {
    */
   private tryXMLHttpRequest(data: string): boolean {
     try {
-      if (typeof XMLHttpRequest !== 'undefined') {
+      if (typeof XMLHttpRequest !== "undefined") {
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', this.baseUrl);
-        xhr.setRequestHeader('Content-Type', 'application/json');
-        
+        xhr.open("POST", this.baseUrl);
+        xhr.setRequestHeader("Content-Type", "application/json");
+
         xhr.onload = () => {
           if (this.debug && xhr.status >= 200 && xhr.status < 300) {
-            console.log('SPM: XMLHttpRequest 发送成功');
+            console.log("SPM: XMLHttpRequest 发送成功");
           }
         };
-        
+
         xhr.onerror = () => {
           if (this.debug) {
-            console.warn('SPM: XMLHttpRequest 发送失败');
+            console.warn("SPM: XMLHttpRequest 发送失败");
           }
         };
-        
+
         xhr.send(data);
-        
+
         if (this.debug) {
-          console.log('SPM: 使用 XMLHttpRequest 发送');
+          console.log("SPM: 使用 XMLHttpRequest 发送");
         }
         return true;
       }
     } catch (error) {
       if (this.debug) {
-        console.warn('SPM: XMLHttpRequest 不可用', error);
+        console.warn("SPM: XMLHttpRequest 不可用", error);
       }
     }
     return false;
@@ -340,47 +329,46 @@ export class SPM {
     try {
       // 检查 URL 长度，避免超过浏览器限制
       const url = `${this.baseUrl}?p=${encodeURIComponent(params)}`;
-      
+
       if (url.length > 2048) {
         if (this.debug) {
-          console.error('SPM: 所有发送方式都失败，且数据过大无法使用图片方式');
+          console.error("SPM: 所有发送方式都失败，且数据过大无法使用图片方式");
         }
         return;
       }
-      
+
       const img = new Image();
-      
+
       // 设置超时清理
       const timeoutId = setTimeout(() => {
         if (this.debug) {
-          console.warn('SPM: 图片发送超时');
+          console.warn("SPM: 图片发送超时");
         }
       }, 5000);
-      
+
       img.onload = () => {
         clearTimeout(timeoutId);
         if (this.debug) {
-          console.log('SPM: 图片方式发送成功');
+          console.log("SPM: 图片方式发送成功");
         }
       };
-      
+
       img.onerror = () => {
         clearTimeout(timeoutId);
         if (this.debug) {
-          console.error('SPM: 图片方式发送失败');
+          console.error("SPM: 图片方式发送失败");
         }
       };
-      
+
       // 设置 src 触发请求
       img.src = url;
-      
+
       if (this.debug) {
-        console.log('SPM: 使用图片像素发送（备用方案）');
+        console.log("SPM: 使用图片像素发送（备用方案）");
       }
-      
     } catch (error) {
       if (this.debug) {
-        console.error('SPM: 图片方式发送异常', error);
+        console.error("SPM: 图片方式发送异常", error);
       }
     }
   }
@@ -395,12 +383,12 @@ export class SPM {
           this.sendSpmBrowser(params);
         } else {
           if (this.debug) {
-            console.warn('SPM: 未知环境，无法发送数据');
+            console.warn("SPM: 未知环境，无法发送数据");
           }
         }
       } catch (error) {
         if (this.debug) {
-          console.error('SPM: 发送数据异常', error);
+          console.error("SPM: 发送数据异常", error);
         }
       }
     }, 0);
@@ -415,14 +403,14 @@ export class SPM {
   private spm(spm: string, logData: any, type: SpmType): void {
     if (!spm) {
       if (this.debug) {
-        console.warn('SPM: spm 标识不能为空');
+        console.warn("SPM: spm 标识不能为空");
       }
       return;
     }
 
-    if (spm.split('.').length === 1) {
+    if (spm.split(".").length === 1) {
       if (this.debug) {
-        console.warn('SPM: spm 标识格式不正确，应为 A.B.C.D.E 格式');
+        console.warn("SPM: spm 标识格式不正确，应为 A.B.C.D.E 格式");
       }
       return;
     }
@@ -430,43 +418,15 @@ export class SPM {
     const params = this.encodeParams(type, spm, logData);
     this.sendSpm(params);
   }
-
-  /**
-   * 打点（通用类型）
-   * @param spm SPM 标识
-   * @param logData 打点数据
-   * @param type 打点类型
-   */
-  static spm(spm: string, logData?: any, type: SpmType = 'spm'): void {
-    SPM.getInstance().spm(spm, logData, type);
-  }
-
-  /**
-   * 打点（错误类型）
-   * @param spm SPM 标识
-   * @param logData 错误数据
-   */
-  static spmErr(spm: string, logData?: any): void {
-    SPM.getInstance().spm(spm, logData, 'err');
-  }
-
-  /**
-   * 打点（日志类型）
-   * @param spm SPM 标识
-   * @param logData 日志数据
-   */
-  static spmLog(spm: string, logData?: any): void {
-    SPM.getInstance().spm(spm, logData, 'log');
-  }
 }
 
 // 导出类型
-export type { 
-  SPMConfig, 
-  TrackEvent, 
+export type {
+  SPMConfig,
+  TrackEvent,
   ErrorInfo,
   SpmData,
   SpmType,
   Platform,
-  Environment
+  Environment,
 };
